@@ -546,32 +546,35 @@ class ConnectionService : LifecycleService() {
          * still promotes to foreground when allowed and exits cleanly via [stopSelf] if
          * blocked by OEM or battery-saver rules. From the background, uses
          * [ContextCompat.startForegroundService] and catches background-start restrictions.
+         *
+         * Returns whether the service runs or was asked to start: false when the settings
+         * want no service here (Quit, background service off, USB only with no cable) or
+         * Android refused it.
          */
         @JvmOverloads
-        fun start(context: Context, fromForeground: Boolean = isProcessInForeground()) {
-            if (Preferences.isAppQuit(context)) return
+        fun start(context: Context, fromForeground: Boolean = isProcessInForeground()): Boolean {
+            if (Preferences.isAppQuit(context)) return false
+            if (runningInForeground) return true
             val strategy = resolveStartStrategy(
                 backgroundServiceEnabled = Preferences.isBackgroundServiceEnabled(context),
                 usbOnlyEnabled = Preferences.isUsbOnlyEnabled(context),
                 usbConnected = usbConnected(context),
                 fromForeground = fromForeground,
-                alreadyRunning = runningInForeground,
             )
-            if (strategy == StartStrategy.SKIP) return
             val intent = Intent(context, ConnectionService::class.java)
-            when (strategy) {
-                StartStrategy.SKIP -> return
+            return when (strategy) {
+                StartStrategy.SKIP -> false
                 StartStrategy.START_SERVICE -> runCatching {
                     context.startService(intent)
                 }.onFailure {
                     Log.w("ConnectionService", "can't start in foreground", it)
-                }
+                }.isSuccess
                 StartStrategy.START_FOREGROUND_SERVICE -> runCatching {
                     intent.putExtra(EXTRA_FOREGROUND_START, true)
                     ContextCompat.startForegroundService(context, intent)
                 }.onFailure {
                     Log.w("ConnectionService", "can't start in background", it)
-                }
+                }.isSuccess
             }
         }
 
