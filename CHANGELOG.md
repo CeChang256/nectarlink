@@ -783,6 +783,13 @@ change things that need a step from you, and its notes say so.
 
 ### Fixed
 
+- **Phone sound on this PC starts with Elevated running instead of failing.** When one try through
+  Elevated came back empty, often because the last session hadn't let go of the phone's sound yet,
+  the phone stopped using Elevated until it restarted, and after asking once it turned every later
+  request down. The PC then blamed the phone's notifications. The phone now tries Elevated again
+  before asking and no longer turns requests down after asking once, and the PC says what
+  happened. Thanks to [@ewrert](https://github.com/ewrert)
+  ([#1327](https://github.com/thtbee/nectarlink/issues/1327)).
 - **Deleting or renaming a link in a folder you share with the phone acts on the link.** It acted
   on what the link points to instead. Thanks to
   [@UnnamedPeople-Chin](https://github.com/UnnamedPeople-Chin)
@@ -1647,7 +1654,7 @@ change things that need a step from you, and its notes say so.
   App windows bring the phone's sound with them, and where Elevated can't record it (Android 17,
   for one), the phone asked for screen capture to get it another way, every time a window opened.
   App windows now carry on without sound instead. A PC still on 0.1.6 gets the prompt at most once
-  until Elevated restarts. Thanks to [@canersin](https://github.com/canersin)
+  every two minutes. Thanks to [@canersin](https://github.com/canersin)
   ([#1061](https://github.com/thtbee/nectarlink/issues/1061)).
 - **The laser pointer no longer opens a stray window on Linux with Wayland.** Wayland doesn't let
   an app put a window at a given spot, so the dot opened wherever the desktop placed it (tiled, on
