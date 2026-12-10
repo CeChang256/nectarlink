@@ -783,6 +783,11 @@ change things that need a step from you, and its notes say so.
 
 ### Fixed
 
+- **Elevated starts on phones without an IPv6 loopback.** On some phones, such as a Xiaomi on
+  Android 11, the helper couldn't listen on `::1` and every way of starting Elevated failed with
+  "can't listen". It now falls back to `127.0.0.1`, and the app finds it there. Thanks to
+  [@maxwellhouse102](https://github.com/maxwellhouse102)
+  ([#1250](https://github.com/thtbee/nectarlink/issues/1250)).
 - **The top of the PC window has proper breathing room.** The logo tile, page title, top bar buttons,
   side rail and page content sit a little lower so the logo no longer crowds the top edge of the
   window, and the rail tightens cleanly in short windows so Settings stays clear of the pair button.
