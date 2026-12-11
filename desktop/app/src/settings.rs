@@ -183,15 +183,27 @@ fn default_mirror_fps() -> u32 {
 
 /// A frame rate the phone is asked for: 30, 60, 90 or 120 (60 otherwise).
 pub fn sane_mirror_fps(fps: u32) -> u32 {
-    if matches!(fps, 30 | 60 | 90 | 120) { fps } else { 60 }
+    if matches!(fps, 30 | 60 | 90 | 120) {
+        fps
+    } else {
+        60
+    }
 }
 
 pub fn sane_pc_screen_resolution(resolution: i32) -> i32 {
-    if matches!(resolution, 480 | 720 | 1080) { resolution } else { 0 }
+    if matches!(resolution, 480 | 720 | 1080) {
+        resolution
+    } else {
+        0
+    }
 }
 
 pub fn sane_pc_screen_fps(fps: i32) -> i32 {
-    if matches!(fps, 15 | 30 | 60) { fps } else { 0 }
+    if matches!(fps, 15 | 30 | 60) {
+        fps
+    } else {
+        0
+    }
 }
 
 fn default_island_edge() -> String {
@@ -200,7 +212,11 @@ fn default_island_edge() -> String {
 
 /// Which edge of the screen Nectar Island sits on (`top` or `bottom`).
 pub fn normalize_island_edge(value: &str) -> String {
-    if value == "bottom" { "bottom".into() } else { default_island_edge() }
+    if value == "bottom" {
+        "bottom".into()
+    } else {
+        default_island_edge()
+    }
 }
 
 fn default_island_position() -> String {
@@ -223,7 +239,11 @@ fn default_fluent_backdrop() -> String {
 
 /// One of [`FLUENT_BACKDROPS`]; anything else is Mica.
 pub fn normalize_fluent_backdrop(value: &str) -> String {
-    if FLUENT_BACKDROPS.contains(&value) { value.into() } else { default_fluent_backdrop() }
+    if FLUENT_BACKDROPS.contains(&value) {
+        value.into()
+    } else {
+        default_fluent_backdrop()
+    }
 }
 
 fn default_edge_drop_side() -> String {
@@ -231,7 +251,11 @@ fn default_edge_drop_side() -> String {
 }
 
 fn normalize_edge_drop_side(side: &str) -> String {
-    if side.trim().eq_ignore_ascii_case("left") { "left".into() } else { "right".into() }
+    if side.trim().eq_ignore_ascii_case("left") {
+        "left".into()
+    } else {
+        "right".into()
+    }
 }
 
 fn default_true() -> bool {
@@ -713,7 +737,11 @@ fn default_media_layout() -> String {
 }
 
 fn normalize_webcam_camera(cam: &str) -> String {
-    if cam.trim().eq_ignore_ascii_case("front") { "front".to_owned() } else { "back".to_owned() }
+    if cam.trim().eq_ignore_ascii_case("front") {
+        "front".to_owned()
+    } else {
+        "back".to_owned()
+    }
 }
 
 static CLIPBOARD_AUTO_COPY_FILES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
@@ -1174,7 +1202,11 @@ fn default_text_rendering() -> String {
 
 /// One of [`TEXT_RENDERINGS`]; anything else is `auto`.
 pub fn normalize_text_rendering(value: &str) -> String {
-    if TEXT_RENDERINGS.contains(&value) { value.into() } else { default_text_rendering() }
+    if TEXT_RENDERINGS.contains(&value) {
+        value.into()
+    } else {
+        default_text_rendering()
+    }
 }
 
 /// What the phone picture on Home shows (Settings › Appearance): the
@@ -1188,7 +1220,11 @@ fn default_phone_picture() -> String {
 
 /// One of [`PHONE_PICTURES`]; anything else is `theme`.
 pub fn normalize_phone_picture(value: &str) -> String {
-    if PHONE_PICTURES.contains(&value) { value.into() } else { default_phone_picture() }
+    if PHONE_PICTURES.contains(&value) {
+        value.into()
+    } else {
+        default_phone_picture()
+    }
 }
 
 /// The longest font family name kept: real ones are far shorter.
@@ -1578,6 +1614,8 @@ pub fn set_window_geometry(
 #[serde(default, rename_all = "camelCase")]
 pub struct ShelfControls {
     pub close_on_copy: bool,
+    pub auto_close_seconds: u32,
+    pub show_clip_device: bool,
     pub edge_enabled: bool,
     pub edge_left: bool,
     pub edge_offset: u8,
@@ -1590,6 +1628,8 @@ impl Default for ShelfControls {
     fn default() -> Self {
         Self {
             close_on_copy: false,
+            auto_close_seconds: 0,
+            show_clip_device: true,
             edge_enabled: false,
             edge_left: false,
             edge_offset: 50,
@@ -1602,6 +1642,9 @@ impl Default for ShelfControls {
 
 impl ShelfControls {
     pub fn normalize(&mut self) {
+        if !matches!(self.auto_close_seconds, 0 | 5 | 15 | 30 | 60 | 300 | 900) {
+            self.auto_close_seconds = 0;
+        }
         self.edge_offset = self.edge_offset.min(100);
         self.edge_height = self.edge_height.clamp(10, 75);
         self.edge_thickness = self.edge_thickness.clamp(2, 12);
@@ -2761,7 +2804,7 @@ mod tests {
     fn a_home_layout_is_the_same_after_every_restart() {
         // #1196: cards moved to the first column went back to the default's
         // column each time the settings were read, on every phone.
-        use crate::home_layout::{Catalog, DEFAULT_PHONE, Op};
+        use crate::home_layout::{Catalog, Op, DEFAULT_PHONE};
         let dir = tempfile::tempdir().unwrap();
         let catalog = Catalog::phone();
         let place = |card: &str, index: usize, x: usize, w: usize| Op::Place {
@@ -2976,7 +3019,12 @@ mod tests {
             },
             rail_devices: vec!["def".to_owned(), "abc".to_owned()],
             shelf_device: Some("ybndrfg8".to_owned()),
-            shelf_controls: ShelfControls { close_on_copy: true, ..ShelfControls::default() },
+            shelf_controls: ShelfControls {
+                close_on_copy: true,
+                auto_close_seconds: 30,
+                show_clip_device: false,
+                ..ShelfControls::default()
+            },
             shelf_geometry: Some([20, 100, 440, 600]),
             start_with_windows: Some(true),
             recordings_folder: Some(PathBuf::from(r"C:\Recordings")),
@@ -3203,9 +3251,9 @@ mod tests {
         let settings = Settings { media_solid_colour: true, ..Settings::default() };
         settings.save(dir.path()).unwrap();
         assert!(Settings::load(dir.path()).media_solid_colour);
-        assert!(
-            fs::read_to_string(dir.path().join(FILE_NAME)).unwrap().contains("\"mediaSolidColour\": true")
-        );
+        assert!(fs::read_to_string(dir.path().join(FILE_NAME))
+            .unwrap()
+            .contains("\"mediaSolidColour\": true"));
     }
 
     #[test]
@@ -3656,6 +3704,47 @@ mod tests {
         let picked = Settings { shelf_device: Some("abc".into()), ..Settings::default() };
         picked.save(dir.path()).unwrap();
         assert_eq!(Settings::load(dir.path()).shelf_device, Some("abc".into()));
+    }
+
+    #[test]
+    fn shelf_auto_close_delay_and_device_label_defaults_and_round_trip() {
+        let def = ShelfControls::default();
+        assert_eq!(def.auto_close_seconds, 0);
+        assert!(def.show_clip_device);
+
+        let dir = tempfile::tempdir().unwrap();
+        // A file from before #1344 and #1280 keeps the defaults.
+        fs::write(dir.path().join(FILE_NAME), r#"{ "shelfControls": { "closeOnCopy": true } }"#).unwrap();
+        let legacy = Settings::load(dir.path());
+        assert!(legacy.shelf_controls.close_on_copy);
+        assert_eq!(legacy.shelf_controls.auto_close_seconds, 0);
+        assert!(legacy.shelf_controls.show_clip_device);
+
+        for seconds in [0, 5, 15, 30, 60, 300, 900] {
+            let saved = Settings {
+                shelf_controls: ShelfControls {
+                    auto_close_seconds: seconds,
+                    show_clip_device: false,
+                    ..ShelfControls::default()
+                },
+                ..Settings::default()
+            };
+            saved.save(dir.path()).unwrap();
+            let loaded = Settings::load(dir.path());
+            assert_eq!(loaded.shelf_controls.auto_close_seconds, seconds);
+            assert!(!loaded.shelf_controls.show_clip_device);
+        }
+
+        for bogus in [1, 10, 45, 120, 3600] {
+            fs::write(
+                dir.path().join(FILE_NAME),
+                format!(r#"{{ "shelfControls": {{ "autoCloseSeconds": {bogus} }} }}"#),
+            )
+            .unwrap();
+            let loaded = Settings::load(dir.path());
+            assert_eq!(loaded.shelf_controls.auto_close_seconds, 0, "unexpected delay {bogus}");
+            assert!(loaded.shelf_controls.show_clip_device);
+        }
     }
 
     #[test]
