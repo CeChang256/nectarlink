@@ -172,9 +172,6 @@ class ScreenDarkTest {
         assertEquals(PanelPower.Step.LET_GO, ScreenDark.watch(Way.PANEL, null, false, now = 1_250, lastOff = 1_000))
     }
 
-    /** B1 for a target of 1818 on ColorOS's 2..4095 scale: 1% (18) below it. */
-    private val b1 = ScreenDark.stepAway(1818f, 2f, 4095f)!!
-
     /** A Relight whose display calls only record what they were asked, with the outcomes given. */
     private class RelightRig(
         val sdk: Int = 35,
